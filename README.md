@@ -16,6 +16,10 @@ assets/
 gallery/
   index.html   # 이미지 전용 뷰어 (앨범 목록 → 앨범별 이미지 그리드 → 확대보기)
   manifest.json  # 자동 생성되는 이미지 목록 (직접 수정하지 마세요)
+upload/
+  index.html   # 웹에서 여러 장 업로드하는 화면 (webp로 자동 변환)
+api/
+  upload.js    # 업로드를 받아 GitHub 저장소에 커밋하는 서버(Vercel Edge Function)
 scripts/
   generate-manifest.js  # assets/images를 스캔해서 manifest.json을 갱신
 ```
@@ -46,3 +50,19 @@ scripts/
 - 카드를 클릭하면 해당 앨범의 이미지만 모아보는 그리드 페이지로 이동합니다.
 - 이미지를 클릭하면 확대(라이트박스)로 볼 수 있습니다.
 - 동영상은 뷰어에 포함되지 않고 `assets/movies/`에 소스로만 보관됩니다.
+
+## 웹에서 사진 업로드 (`upload/`)
+
+로컬 파일 조작 없이, 휴대폰이나 PC 브라우저에서 바로 여러 장을 올릴 수 있는 화면입니다.
+`upload/index.html`에서 앨범 이름과 사진을 고르면 브라우저에서 자동으로 webp로 변환·압축한 뒤,
+`api/upload.js`(Vercel Edge Function)가 GitHub 저장소에 직접 커밋하고 `gallery/manifest.json`도 자동 갱신합니다.
+
+이 기능은 Vercel에 배포해야 동작합니다(정적으로 파일만 열면 `/api/upload`가 없어서 실패합니다).
+배포 시 아래 두 환경변수를 Vercel 프로젝트 설정(Settings → Environment Variables)에서 직접 등록하세요
+(토큰은 채팅에 붙여넣지 말고 Vercel 대시보드에 바로 입력하는 것을 권장합니다):
+
+- `GITHUB_TOKEN`: 이 저장소(`playskang-svg/source`)에 대한 **Contents: Read and write** 권한만 가진
+  GitHub fine-grained personal access token
+- `UPLOAD_KEY`: 업로드 화면에서 사용할 비밀번호(임의 문자열). 이게 없으면 API가 항상 500을 반환합니다.
+
+환경변수를 등록한 뒤 재배포하면 `/upload/index.html`에서 업로드가 가능합니다.
